@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penulis Skripsi Sosiologi Unsri</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f4f2;color:#222}
+  header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:#14325c;color:#fff;position:sticky;top:0;z-index:2}
+  header h1{font-size:17px;margin:0;flex:1}
+  button{font:inherit;padding:8px 16px;border:0;border-radius:6px;background:#e8b422;color:#222;cursor:pointer;font-weight:600}
+  button.sec{background:#fff;color:#14325c;font-weight:500}
+  main{display:grid;grid-template-columns:300px 1fr 280px;gap:16px;padding:16px;max-width:1500px;margin:auto}
+  @media(max-width:1000px){main{grid-template-columns:1fr}}
+  section{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 3px #0002}
+  h2{font-size:14px;margin:0 0 10px;color:#14325c;text-transform:uppercase;letter-spacing:.04em}
+  label{display:block;font-size:12px;color:#555;margin-top:8px}
+  input,select,textarea{width:100%;font:inherit;padding:6px 8px;border:1px solid #ccc;border-radius:5px}
+  textarea{height:calc(100vh - 150px);min-height:400px;font-family:"Times New Roman",serif;font-size:16px;line-height:1.6;resize:vertical}
+  code{background:#eef;padding:0 4px;border-radius:3px;font-size:13px}
+  .help p{margin:4px 0;font-size:13px}
+  #msg{margin-top:10px;font-size:13px;color:#a33;white-space:pre-line}
+  #msg.ok{color:#176b2f}
+</style>
+</head>
+<body>
+<header>
+  <h1>Penulis Skripsi · S1 Sosiologi Unsri (Pedoman 2023)</h1>
+  <button class="sec" id="reset">Isi kerangka proposal</button>
+  <button id="dl">Unduh .docx</button>
+</header>
+<main>
+  <section>
+    <h2>Sampul &amp; Judul</h2>
+    <label>Jenis karya<select id="jenis"><option>Usulan Penelitian Skripsi</option><option>Skripsi</option></select></label>
+    <label>Judul<textarea id="judul" style="height:90px;min-height:0;font-family:inherit;font-size:14px"></textarea></label>
+    <label>Nama lengkap<input id="nama"></label>
+    <label>NIM<input id="nim"></label>
+    <label>Tahun<input id="tahun" value="2026"></label>
+    <label>Program studi<input id="prodi" value="Program Studi S1 Sosiologi"></label>
+    <label>Fakultas<input id="fakultas" value="Fakultas Ilmu Sosial dan Ilmu Politik"></label>
+    <label>Universitas<input id="universitas" value="Universitas Sriwijaya"></label>
+    <label>Logo Unsri (PNG/JPG)<input id="logo" type="file" accept="image/png,image/jpeg"></label>
+    <label><input id="romawi" type="checkbox" checked style="width:auto"> Nomor bab Romawi (BAB I)</label>
+  </section>
+
+  <section>
+    <h2>Isi naskah</h2>
+    <textarea id="isi" spellcheck="true"></textarea>
+  </section>
+
+  <section class="help">
+    <h2>Cara menulis</h2>
+    <p><code># PENDAHULUAN</code> → BAB I otomatis, halaman baru, tengah, tebal 14.</p>
+    <p><code>## Latar Belakang</code> → 1.1 otomatis.</p>
+    <p><code>### Tujuan Umum</code> → 1.3.1 otomatis.</p>
+    <p>Satu baris = satu paragraf (1,5 spasi, rata kiri-kanan, menjorok 10 mm).</p>
+    <p><code>**tebal**</code> <code>*miring*</code></p>
+    <p><code>a. butir</code> atau <code>- butir</code> → daftar.</p>
+    <p><code>&gt; kutipan langsung</code> → 1 spasi, menjorok.</p>
+    <p><code>Tabel: Judul tabel</code> lalu baris <code>| A | B |</code> → tabel bernomor.</p>
+    <p>Judul khusus (otomatis): <code># KATA PENGANTAR</code>, <code># ABSTRAK</code>, <code># ABSTRACT</code>, <code># DAFTAR ISI</code> (kosongkan isinya), <code># DAFTAR TABEL</code>, <code># DAFTAR PUSTAKA</code> (satu baris per sumber, diurutkan A–Z otomatis), <code># LAMPIRAN</code> + <code>## Judul lampiran</code>.</p>
+    <p>Urutan penulisan bebas; hasil selalu: sampul, judul, pendahuluan (romawi), bab (arab), pustaka, lampiran.</p>
+    <p>Di Word: saat dibuka, pilih <b>Yes</b> agar Daftar Isi terisi.</p>
+    <div id="msg"></div>
+  </section>
+</main>
+
+<script src="docx.js"></script>
+<script src="skripsi.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const TEXT = ["isi"], FIELDS = ["jenis","judul","nama","nim","tahun","prodi","fakultas","universitas"];
+const KEY = "skripsi-web-v1";
+const SKELETON = `# KATA PENGANTAR
+
+# DAFTAR ISI
+
+# PENDAHULUAN
+## Latar Belakang Masalah
+## Rumusan Masalah
+## Tujuan Penelitian
+### Tujuan Umum
+### Tujuan Khusus
+## Manfaat Penelitian
+### Manfaat Teoritik
+### Manfaat Praktis
+
+# TINJAUAN PUSTAKA DAN KERANGKA PEMIKIRAN
+## Tinjauan Pustaka
+## Kerangka Pemikiran
+## Hipotesis
+
+# METODE PENELITIAN
+## Desain Penelitian
+## Lokasi Penelitian
+## Strategi Penelitian
+## Fokus Penelitian
+## Jenis dan Sumber Data
+## Penentuan Informan
+## Peranan Peneliti
+## Keterbatasan Penelitian
+## Unit Analisis Data
+## Teknik Pengumpulan Data
+## Teknik Pemeriksaan dan Keabsahan Data
+## Teknik Analisis Data
+
+# DAFTAR PUSTAKA
+`;
+
+let logo = null;
+const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+for (const f of [...FIELDS, ...TEXT]) if (saved[f] != null) $(f).value = saved[f];
+if (!$("isi").value) $("isi").value = SKELETON;
+if (saved.romawi === false) $("romawi").checked = false;
+if (saved.logo) logo = { type: saved.logoType, data: Uint8Array.from(atob(saved.logo), (c) => c.charCodeAt(0)) };
+
+const save = () => {
+  const o = { romawi: $("romawi").checked };
+  for (const f of [...FIELDS, ...TEXT]) o[f] = $(f).value;
+  if (logo) { o.logoType = logo.type; o.logo = btoa(String.fromCharCode(...logo.data)); }
+  try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { $("msg").textContent = "Logo terlalu besar untuk disimpan otomatis; unggah ulang tiap sesi."; }
+};
+document.addEventListener("input", save);
+
+$("logo").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  logo = { type: f.type.includes("png") ? "png" : "jpg", data: new Uint8Array(await f.arrayBuffer()) };
+  save();
+};
+$("reset").onclick = () => {
+  if ($("isi").value.trim() && !confirm("Ganti seluruh isi naskah dengan kerangka kosong?")) return;
+  $("isi").value = SKELETON; save();
+};
+$("dl").onclick = async () => {
+  const cfg = { logo, babRomawi: $("romawi").checked };
+  for (const f of FIELDS) cfg[f] = $(f).value;
+  const m = $("msg"); m.className = "";
+  try {
+    const { doc, warn } = Skripsi.build(docx, cfg, $("isi").value);
+    const blob = await docx.Packer.toBlob(doc);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (cfg.jenis.replace(/\s+/g, "_") + "_" + (cfg.nama || "naskah").replace(/\s+/g, "_")) + ".docx";
+    a.click(); URL.revokeObjectURL(a.href);
+    m.className = "ok"; m.textContent = "Terunduh." + (warn.length ? "\n⚠ " + warn.join("\n⚠ ") : "");
+  } catch (e) { m.textContent = e.message; }
+};
+</script>
+</body>
+</html>
