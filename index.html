@@ -44,6 +44,14 @@
     <label>Logo Unsri (PNG/JPG)<input id="logo" type="file" accept="image/png,image/jpeg"></label>
     <label>Nomor halaman bagian awal<select id="fmtFront"><option value="lowerRoman">i, ii, iii (romawi kecil)</option><option value="upperRoman">I, II, III (romawi besar)</option><option value="decimal">1, 2, 3 (arab)</option></select></label>
     <label>Nomor halaman isi<select id="fmtBody"><option value="decimal">1, 2, 3 (arab)</option><option value="lowerRoman">i, ii, iii (romawi kecil)</option><option value="upperRoman">I, II, III (romawi besar)</option></select></label>
+    <label>Gambar naskah (PNG/JPG, boleh banyak)<input id="imgs" type="file" accept="image/png,image/jpeg" multiple></label>
+    <div id="imgl" style="font-size:12px;color:#555"></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:#14325c"><b>Halaman pengesahan / persetujuan</b></summary>
+      <label>Kota<input id="kota" value="Indralaya"></label>
+      <label>Tanggal (kosong = titik-titik)<input id="tanggal" placeholder="12 Mei 2026"></label>
+      <div id="orang"></div>
+      <p style="font-size:12px;color:#555">Dipakai oleh <code># HALAMAN PENGESAHAN</code> dan <code># HALAMAN PERSETUJUAN</code>. Kosong = titik-titik untuk diisi tangan.</p>
+    </details>
     <label><input id="romawi" type="checkbox" checked style="width:auto"> Nomor bab Romawi (BAB I)</label>
   </section>
 
@@ -62,7 +70,8 @@
     <p><code>a. butir</code> atau <code>- butir</code> → daftar.</p>
     <p><code>&gt; kutipan langsung</code> → 1 spasi, menjorok.</p>
     <p><code>Tabel: Judul tabel</code> lalu baris <code>| A | B |</code> → tabel bernomor.</p>
-    <p>Judul khusus (otomatis): <code># KATA PENGANTAR</code>, <code># ABSTRAK</code>, <code># ABSTRACT</code>, <code># DAFTAR ISI</code> (kosongkan isinya), <code># DAFTAR TABEL</code>, <code># DAFTAR PUSTAKA</code> (satu baris per sumber, diurutkan A–Z otomatis), <code># LAMPIRAN</code> + <code>## Judul lampiran</code>.</p>
+    <p><code>Gambar: Judul | file.png</code> → gambar tengah + keterangan (unggah file di kiri). <code>[^isi catatan kaki]</code> → catatan kaki.</p>
+    <p>Judul khusus (otomatis): <code># KATA PENGANTAR</code>, <code># ABSTRAK</code>, <code># ABSTRACT</code>, <code># DAFTAR ISI</code> (kosongkan isinya), <code># DAFTAR TABEL</code>, <code># DAFTAR PUSTAKA</code> (satu baris per sumber, diurutkan A–Z otomatis), <code># LAMPIRAN</code> + <code>## Judul lampiran</code>, <code># DAFTAR GAMBAR</code>, <code># DAFTAR LAMPIRAN</code> (kosongkan isinya, terisi otomatis), <code># HALAMAN PENGESAHAN</code>, <code># HALAMAN PERSETUJUAN</code> (isi data di "Halaman pengesahan").</p>
     <p>Urutan penulisan bebas; hasil selalu: sampul, judul, pendahuluan (romawi), bab (arab), pustaka, lampiran.</p>
     <p>Di Word: saat dibuka, pilih <b>Yes</b> agar Daftar Isi terisi.</p>
     <div id="msg"></div>
@@ -73,7 +82,9 @@
 <script src="skripsi.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-const TEXT = ["isi"], FIELDS = ["fmtFront","fmtBody","jenis","judul","nama","nim","tahun","prodi","fakultas","universitas"];
+const TEXT = ["isi"];
+const ROLES = {pembimbing1:"Pembimbing I","pembimbing2":"Pembimbing II",pembahas1:"Pembahas 1",pembahas2:"Pembahas 2","ketua-penguji":"Ketua penguji",anggota1:"Anggota penguji 1",anggota2:"Anggota penguji 2","ketua-jurusan":"Ketua Jurusan",dekan:"Dekan"};
+const FIELDS = ["kota","tanggal","fmtFront","fmtBody","jenis","judul","nama","nim","tahun","prodi","fakultas","universitas"];
 const KEY = "skripsi-web-v1";
 const SKELETON = `# KATA PENGANTAR
 
@@ -111,7 +122,11 @@ const SKELETON = `# KATA PENGANTAR
 # DAFTAR PUSTAKA
 `;
 
-let logo = null;
+for (const [k, t] of Object.entries(ROLES)) {
+  $("orang").insertAdjacentHTML("beforeend", `<label>${t}<input id="n_${k}" placeholder="Nama lengkap dan gelar"><input id="p_${k}" placeholder="NIP" style="margin-top:3px"></label>`);
+  FIELDS.push("n_" + k, "p_" + k);
+}
+let logo = null, images = [];
 const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
 for (const f of [...FIELDS, ...TEXT]) if (saved[f] != null) $(f).value = saved[f];
 if (!$("isi").value) $("isi").value = SKELETON;
@@ -131,12 +146,23 @@ $("logo").onchange = async (e) => {
   logo = { type: f.type.includes("png") ? "png" : "jpg", data: new Uint8Array(await f.arrayBuffer()) };
   save();
 };
+$("imgs").onchange = async (e) => {
+  images = [];
+  for (const f of e.target.files) {
+    const data = new Uint8Array(await f.arrayBuffer());
+    const bmp = await createImageBitmap(f);
+    images.push({ name: f.name, data, type: f.type.includes("png") ? "png" : "jpg", w: bmp.width, h: bmp.height });
+  }
+  $("imgl").textContent = images.length ? "Tulis di naskah: Gambar: Judul | " + images.map((i) => i.name).join(" atau ") + " (unggah ulang tiap sesi)" : "";
+};
 $("reset").onclick = () => {
   if ($("isi").value.trim() && !confirm("Ganti seluruh isi naskah dengan kerangka kosong?")) return;
   $("isi").value = SKELETON; save();
 };
 $("dl").onclick = async () => {
-  const cfg = { logo, babRomawi: $("romawi").checked };
+  const orang = {};
+  for (const k of Object.keys(ROLES)) orang[k] = { nama: $("n_" + k).value, nip: $("p_" + k).value };
+  const cfg = { logo, orang, images, babRomawi: $("romawi").checked };
   for (const f of FIELDS) cfg[f] = $(f).value;
   const m = $("msg"); m.className = "";
   try {
