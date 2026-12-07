@@ -42,6 +42,8 @@
     <label>Fakultas<input id="fakultas" value="Fakultas Ilmu Sosial dan Ilmu Politik"></label>
     <label>Universitas<input id="universitas" value="Universitas Sriwijaya"></label>
     <label>Logo Unsri (PNG/JPG)<input id="logo" type="file" accept="image/png,image/jpeg"></label>
+    <label>Nomor halaman bagian awal<select id="fmtFront"><option value="lowerRoman">i, ii, iii (romawi kecil)</option><option value="upperRoman">I, II, III (romawi besar)</option><option value="decimal">1, 2, 3 (arab)</option></select></label>
+    <label>Nomor halaman isi<select id="fmtBody"><option value="decimal">1, 2, 3 (arab)</option><option value="lowerRoman">i, ii, iii (romawi kecil)</option><option value="upperRoman">I, II, III (romawi besar)</option></select></label>
     <label><input id="romawi" type="checkbox" checked style="width:auto"> Nomor bab Romawi (BAB I)</label>
   </section>
 
@@ -71,7 +73,7 @@
 <script src="skripsi.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-const TEXT = ["isi"], FIELDS = ["jenis","judul","nama","nim","tahun","prodi","fakultas","universitas"];
+const TEXT = ["isi"], FIELDS = ["fmtFront","fmtBody","jenis","judul","nama","nim","tahun","prodi","fakultas","universitas"];
 const KEY = "skripsi-web-v1";
 const SKELETON = `# KATA PENGANTAR
 

@@ -103,6 +103,9 @@
       page: { size: { width: C.w, height: C.h }, margin: { top: C.mT, right: C.mR, bottom: C.mB, left: C.mL, header: C.hf, footer: C.hf }, ...extra },
     });
 
+    // format nomor halaman: 'lowerRoman' | 'upperRoman' | 'decimal'
+    const fmt = (v, d) => ({ lowerRoman: D.NumberFormat.LOWER_ROMAN, upperRoman: D.NumberFormat.UPPER_ROMAN, decimal: D.NumberFormat.DECIMAL })[v || d];
+
     // ----- sampul & halaman judul -----
     const judul = (cfg.judul || "").trim().toUpperCase();
     const ctr = (t, size, o = {}) =>
@@ -229,7 +232,7 @@
       front.forEach((g, i) => real.push(...groupBody(g, hasJudul || i > 0)));
       babNo = 0; lampNo = 0;
       sections.push({
-        properties: { ...pageProps({ pageNumbers: { start: 1, formatType: D.NumberFormat.LOWER_ROMAN } }), titlePage: hasJudul },
+        properties: { ...pageProps({ pageNumbers: { start: 1, formatType: fmt(cfg.fmtFront, 'lowerRoman') } }), titlePage: hasJudul },
         headers: { default: mkHeader(false), first: mkHeader(false) },
         footers: { default: mkFooter({ center: true, uns: true }), first: mkFooter({ center: false, uns: false }) },
         children: real,
@@ -240,7 +243,7 @@
     for (const g of [...bab, ...back]) {
       const uns = g.title !== "LAMPIRAN";
       sections.push({
-        properties: { ...pageProps(firstArabic ? { pageNumbers: { start: 1, formatType: D.NumberFormat.DECIMAL } } : {}), titlePage: true },
+        properties: { ...pageProps(firstArabic ? { pageNumbers: { start: 1, formatType: fmt(cfg.fmtBody, 'decimal') } } : {}), titlePage: true },
         headers: { default: mkHeader(true), first: mkHeader(false) },
         footers: { default: mkFooter({ center: false, uns }), first: mkFooter({ center: true, uns }) },
         children: groupBody(g),
